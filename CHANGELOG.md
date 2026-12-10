@@ -1,6 +1,28 @@
 # Changelog
 
-All notable changes to Kaelith Ruun — Shattered Realms.
+All notable changes to Kaelith Ruun.
+
+---
+
+## [v3.0.0] — 2026-12-10 — A New World
+
+**A ground-up rewrite.** The previous codebase (menu-driven combat, emoji visuals, disconnected systems) has been replaced by a new, purpose-built open-world survival crafting engine. The old game is preserved in `legacy/`.
+
+### Added
+- New engine (`game/`): seeded 192×192 island with five biomes, chunk-cached pixel-art rendering, day/night lighting with real light sources, rain, minimap, y-sorted sprites
+- Hand-authored pixel art for every node, structure, creature, tool and item (no emoji)
+- One context-sensitive action button with an on-screen label of what it will do; best tool and weapon chosen automatically
+- Hotbar modes for tilling, planting, watering, fertilizing, eating and placing structures (with ghost preview)
+- 17 harvestable resource types with tiered tools, hit points, regrowth and respawn
+- 46 recipes across hand, workbench, campfire, furnace, anvil and cooking pot; batch crafting
+- Building: walls, doors (monsters can't pass), floors, fences, chests, bed (sleep and respawn), stations, torches; everything can be picked back up
+- Farming: tilled soil, three crops with four growth stages, watering, rain, bonemeal, daily drying
+- Survival: health, hunger, raw versus cooked food, campfire fuel, death drops a recoverable grave
+- Real-time combat with telegraphed enemy attacks, knockback and six creature types with distinct behaviour (flee, retaliate, hunt, night-only, biome-bound)
+- Automation: sprinklers and ore-mining auto-drills
+- 25-step guided objective chain with a compass arrow to the nearest needed resource
+- Generation guarantees: starter resources at spawn, copper/coal outcrop, clay swamp, iron deposit and Ashlands crystal, all connected to spawn by land
+- Procedural sound effects (WebAudio)
 
 ---
 

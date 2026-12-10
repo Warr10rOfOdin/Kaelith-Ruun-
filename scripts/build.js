@@ -13,8 +13,7 @@ const COPY = [
   'index.html',
   'manifest.json',
   'sw.js',
-  'css',
-  'js',
+  'game',
   'icons',
 ];
 

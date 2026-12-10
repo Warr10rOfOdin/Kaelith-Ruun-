@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+    <!-- Mobile App Meta -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Kaelith Ruun">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0a0a0f">
+    <meta name="msapplication-navbutton-color" content="#0a0a0f">
+    <meta name="msapplication-TileColor" content="#0a0a0f">
+    <meta name="format-detection" content="telephone=no">
+
+    <title>Kaelith Ruun — Shattered Realms</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/combat.css">
+    <link rel="stylesheet" href="css/map.css">
+    <link rel="stylesheet" href="css/breach.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Title Screen -->
+        <div id="title-screen" class="screen active">
+            <div class="title-art">
+                <pre id="title-ascii"></pre>
+            </div>
+            <h1 class="game-title">Kaelith Ruun</h1>
+            <p class="subtitle">Shattered Realms</p>
+            <div class="title-menu">
+                <button id="btn-rise" class="menu-btn breach-cta">⚔ RISE</button>
+                <button id="btn-lore" class="menu-btn">World Lore</button>
+            </div>
+            <div id="title-meta" class="title-meta"></div>
+            <div id="save-info" class="save-info hidden"></div>
+            <p class="version-info">v2.0.0 — The Shattered Wilds</p>
+            <p id="install-prompt" class="install-hint hidden">Tap to install as app</p>
+        </div>
+
+        <!-- Character Creation Screen -->
+        <div id="creation-screen" class="screen">
+            <div class="screen-scroll">
+                <h2 class="screen-title">Forge Your Identity</h2>
+                <div class="creation-container">
+                    <div id="creation-progress" class="creation-progress">
+                        <div class="progress-dot active" data-step="0"></div>
+                        <div class="progress-line"></div>
+                        <div class="progress-dot" data-step="1"></div>
+                        <div class="progress-line"></div>
+                        <div class="progress-dot" data-step="2"></div>
+                        <div class="progress-line"></div>
+                        <div class="progress-dot" data-step="3"></div>
+                    </div>
+                    <div class="creation-step" id="step-name">
+                        <label for="char-name">What name echoes through the void?</label>
+                        <input type="text" id="char-name" maxlength="20" placeholder="Enter your name..." autocomplete="off">
+                    </div>
+                    <div class="creation-step hidden" id="step-race">
+                        <p class="step-label">Choose your lineage:</p>
+                        <div id="race-options" class="option-grid"></div>
+                        <div id="race-description" class="description-box"></div>
+                    </div>
+                    <div class="creation-step hidden" id="step-class">
+                        <p class="step-label">Choose your path:</p>
+                        <div id="class-options" class="option-grid"></div>
+                        <div id="class-description" class="description-box"></div>
+                    </div>
+                    <div class="creation-step hidden" id="step-confirm">
+                        <div id="char-preview" class="char-preview"></div>
+                    </div>
+                    <div class="creation-nav">
+                        <button id="btn-creation-back" class="nav-btn hidden">Back</button>
+                        <button id="btn-creation-next" class="nav-btn">Next</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Game Screen -->
+        <div id="game-screen" class="screen">
+            <!-- Full-Screen Canvas Viewport (base layer) -->
+            <div id="map-viewport">
+                <canvas id="game-canvas"></canvas>
+            </div>
+
+            <!-- Overlay HUD (translucent top bar) -->
+            <div id="hud">
+                <div class="hud-row-top">
+                    <span id="hud-name" class="hud-item"></span>
+                    <span id="hud-level" class="hud-item"></span>
+                    <span id="hud-gold" class="hud-item">Gold: 0</span>
+                </div>
+                <div class="hud-row-bars">
+                    <div class="bar-container">
+                        <div id="hp-bar" class="resource-bar hp-bar">
+                            <span id="hp-text" class="bar-text"></span>
+                        </div>
+                    </div>
+                    <div class="bar-container">
+                        <div id="mp-bar" class="resource-bar mp-bar">
+                            <span id="mp-text" class="bar-text"></span>
+                        </div>
+                    </div>
+                    <div class="bar-container">
+                        <div id="xp-bar" class="resource-bar xp-bar">
+                            <span id="xp-text" class="bar-text"></span>
+                        </div>
+                    </div>
+                    <div class="bar-container">
+                        <div id="stamina-bar" class="resource-bar stamina-bar">
+                            <span id="stamina-text" class="bar-text"></span>
+                        </div>
+                    </div>
+                    <div class="bar-container">
+                        <div id="hunger-bar" class="resource-bar hunger-bar">
+                            <span id="hunger-text" class="bar-text"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hud-row-location">
+                    <span id="hud-location" class="hud-item"></span>
+                </div>
+                <div id="hud-status-icons" class="hud-row-status"></div>
+                <div id="hud-survival" class="hud-row-survival"></div>
+            </div>
+            <canvas id="hud-minimap" width="80" height="80"></canvas>
+
+            <!-- Floating Narrative Messages (over the world) -->
+            <div id="floating-narrative"></div>
+
+            <!-- Hidden Narrative Log (preserved for journal) -->
+            <div id="narrative-panel" style="display:none">
+                <div id="narrative-log"></div>
+            </div>
+
+            <!-- Diegetic Overlay Effects -->
+            <div id="diegetic-overlay"></div>
+
+            <!-- D-Pad Controls (semi-transparent overlay) -->
+            <div id="dpad-container">
+                <div class="dpad-grid">
+                    <div class="dpad-spacer"></div>
+                    <button id="dpad-up" class="dpad-btn dpad-up" aria-label="Move Up">&#x25B2;</button>
+                    <div class="dpad-spacer"></div>
+                    <button id="dpad-left" class="dpad-btn dpad-left" aria-label="Move Left">&#x25C0;</button>
+                    <button id="dpad-action" class="dpad-btn dpad-center" aria-label="Interact">&#x2726;</button>
+                    <button id="dpad-right" class="dpad-btn dpad-right" aria-label="Move Right">&#x25B6;</button>
+                    <div class="dpad-spacer"></div>
+                    <button id="dpad-down" class="dpad-btn dpad-down" aria-label="Move Down">&#x25BC;</button>
+                    <div class="dpad-spacer"></div>
+                </div>
+            </div>
+
+            <!-- Auto-save indicator -->
+            <div id="autosave-indicator" class="autosave-indicator hidden">Saved</div>
+
+            <!-- Action Bar (overlay) -->
+            <div id="action-bar">
+                <div id="action-buttons"></div>
+            </div>
+
+            <!-- Bottom Navigation (compact overlay) -->
+            <div id="bottom-nav">
+                <button class="nav-tab active" data-tab="explore" aria-label="Explore">
+                    <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="15.5,8.5 13.5,13.5 8.5,15.5 10.5,10.5" fill="currentColor" stroke="none"/></svg></span>
+                    <span class="tab-label">Explore</span>
+                </button>
+                <button class="nav-tab" data-tab="inventory" aria-label="Items">
+                    <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.2 12.5a1.5 1.5 0 0 1-1.5 1.5H8.7a1.5 1.5 0 0 1-1.5-1.5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
+                    <span class="tab-label">Items</span>
+                </button>
+                <button class="nav-tab" data-tab="character" aria-label="Hero">
+                    <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c1.2-3.8 4-6 7.5-6s6.3 2.2 7.5 6"/></svg></span>
+                    <span class="tab-label">Hero</span>
+                </button>
+                <button class="nav-tab" data-tab="map" aria-label="Map">
+                    <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/></svg></span>
+                    <span class="tab-label">Map</span>
+                </button>
+                <button class="nav-tab" data-tab="menu" aria-label="Menu">
+                    <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span>
+                    <span class="tab-label">Menu</span>
+                </button>
+            </div>
+
+            <!-- Bottom Sheet Panel lives at container level (shared with the hub) -->
+        </div>
+
+        <!-- THE CAMP — Unified Hub -->
+        <div id="hub-screen" class="screen">
+            <div class="hub-scroll" id="hub-content"></div>
+        </div>
+
+        <!-- THE BREACH — Action Mode -->
+        <div id="breach-screen" class="screen">
+            <canvas id="breach-canvas"></canvas>
+            <div id="breach-vignette"></div>
+            <div id="breach-hud">
+                <div class="bhud-top">
+                    <div class="bhud-hp-wrap">
+                        <div id="bhud-hp-fill"></div>
+                        <span id="bhud-hp-text"></span>
+                    </div>
+                    <div id="bhud-timer">0:00</div>
+                    <div class="bhud-side">
+                        <span id="bhud-kills">☠ 0</span>
+                        <span id="bhud-gold">🪙 0</span>
+                        <span id="bhud-rations">🍖 0</span>
+                    </div>
+                </div>
+                <div class="bhud-xp-wrap"><div id="bhud-xp-fill"></div></div>
+                <span id="bhud-level">LV 1</span>
+                <div id="bhud-boss" class="hidden">
+                    <div id="bhud-boss-name"></div>
+                    <div class="bhud-boss-track"><div id="bhud-boss-fill"></div></div>
+                </div>
+            </div>
+            <button id="breach-pause-btn" aria-label="Pause" onclick="Breach.pause()">❚❚</button>
+        </div>
+
+        <!-- Breach overlays -->
+        <div id="breach-setup" class="breach-overlay hidden"></div>
+        <div id="breach-draft" class="breach-overlay hidden"></div>
+        <div id="breach-results" class="breach-overlay hidden"></div>
+        <div id="breach-pause" class="breach-overlay hidden">
+            <div class="bpause-inner">
+                <div class="bpause-title">PAUSED</div>
+                <button class="bstart-btn" onclick="Breach.resume()">RESUME</button>
+                <button class="action-btn" onclick="Breach.abandon()">Abandon Run</button>
+            </div>
+        </div>
+        <div id="sanctum-overlay" class="breach-overlay hidden"></div>
+        <div id="breach-boss-banner"></div>
+        <div id="joy-base"></div>
+        <div id="joy-knob"></div>
+
+        <!-- Bottom Sheet Panel — shared by the camp hub and story screens -->
+        <div id="side-panel-backdrop" class="hidden"></div>
+        <div id="side-panel" class="hidden">
+            <div class="sheet-grip" id="sheet-grip">
+                <span></span>
+                <button id="side-panel-close" class="side-panel-close" aria-label="Close panel" onclick="Game.closePanel()">&#10005;</button>
+            </div>
+            <div id="side-panel-content"></div>
+        </div>
+
+        <!-- Combat Screen -->
+        <div id="combat-screen" class="screen">
+            <canvas id="combat-bg-canvas"></canvas>
+            <div id="combat-arena">
+                <div id="combat-stage">
+                    <div id="enemy-section">
+                        <div id="enemy-intent"></div>
+                        <div id="enemy-display"></div>
+                        <div id="enemy-bars"></div>
+                    </div>
+                    <div id="combat-vfx-layer"></div>
+                    <div id="player-combat-sprite"></div>
+                </div>
+                <div id="combat-log-container">
+                    <div id="combat-log"></div>
+                </div>
+                <div id="player-combat-section">
+                    <div id="combat-status-bar"></div>
+                    <div id="player-combat-bars"></div>
+                    <div id="combat-actions"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lore Screen -->
+        <div id="lore-screen" class="screen">
+            <div class="screen-scroll">
+                <h2 class="screen-title">The World of Kaelith Ruun</h2>
+                <div id="lore-content"></div>
+                <button id="btn-lore-back" class="nav-btn">Return</button>
+            </div>
+        </div>
+
+        <!-- Dialogue Overlay -->
+        <div id="dialogue-overlay" class="overlay hidden">
+            <div class="dialogue-box">
+                <div id="dialogue-portrait"></div>
+                <div id="dialogue-content">
+                    <p id="dialogue-speaker"></p>
+                    <p id="dialogue-text"></p>
+                </div>
+                <div id="dialogue-choices"></div>
+            </div>
+        </div>
+
+        <!-- Notification Area -->
+        <div id="notifications"></div>
+    </div>
+
+    <script src="js/native-bridge.js"></script>
+    <script src="js/data/races.js"></script>
+    <script src="js/data/classes.js"></script>
+    <script src="js/data/items.js"></script>
+    <script src="js/data/enemies.js"></script>
+    <script src="js/data/world.js"></script>
+    <script src="js/data/lore.js"></script>
+    <script src="js/data/npcs.js"></script>
+    <script src="js/data/quests.js"></script>
+    <script src="js/engine/worldgen.js"></script>
+    <script src="js/data/maps.js"></script>
+    <script src="js/data/tech.js"></script>
+    <script src="js/engine/state.js"></script>
+    <script src="js/engine/echoes.js"></script>
+    <script src="js/engine/audio.js"></script>
+    <script src="js/engine/narrative.js"></script>
+    <script src="js/engine/combat.js"></script>
+    <script src="js/engine/inventory.js"></script>
+    <script src="js/engine/exploration.js"></script>
+    <script src="js/engine/dialogue.js"></script>
+    <script src="js/engine/progression.js"></script>
+    <script src="js/engine/sprites.js"></script>
+    <script src="js/engine/worldmap.js"></script>
+    <script src="js/engine/base.js"></script>
+    <script src="js/engine/homestead.js"></script>
+    <script src="js/engine/breach.js"></script>
+    <script src="js/engine/wildcombat.js"></script>
+    <script src="js/engine/hub.js"></script>
+    <script src="js/ui/screens.js"></script>
+    <script src="js/ui/hud.js"></script>
+    <script src="js/ui/actions.js"></script>
+    <script src="js/ui/map.js"></script>
+    <script src="js/ui/effects.js"></script>
+    <script src="js/ui/settings.js"></script>
+    <script src="js/ui/touch.js"></script>
+    <script src="js/main.js"></script>
+
+    <script>
+        // Register service worker for PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>

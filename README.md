@@ -1,60 +1,40 @@
-# Kaelith Ruun — Shattered Realms
+# Kaelith Ruun
 
-An **open-world survival RPG** in a dark fantasy pixel-art world, built mobile-first as a PWA. Walk the shattered realms, fight what hunts you in real time, gather, mine, craft, farm, terraform, and build a camp that keeps you alive. No frameworks, no dependencies.
+An **open-world survival crafting RPG** in hand-made pixel art, built mobile-first as an installable web app. Wake by the shore of a shattered island with nothing. Gather, craft, build, farm, mine and fight your way from flint tools to void-crystal automation. No frameworks, no dependencies.
 
 ## Play
 
-- **Mobile**: Open in your phone's browser and tap "Add to Home Screen" — D-pad to move
-- **Desktop**: Open `index.html` in any modern browser (WASD to move, E to interact)
-- **Offline**: Works fully offline once loaded
+- **Phone**: open the site and *Add to Home Screen*. Drag on the left half of the screen to move; the big button does whatever makes sense for what you're facing.
+- **Desktop**: WASD / arrows to move, **Space** to act (hold to keep chopping), **1–6** hotbar, **Q** put away, **E** inventory, **C** crafting.
+- Works offline once loaded. Progress autosaves.
 
-## ONE WORLD
+## How it plays
 
-- **Live combat in the open world** — enemies spawn and hunt you across the maps; your weapons auto-fire at the nearest threat while you position. 6 weapons × 5 ranks, 6 boons, drafted permanently on every level-up. Nights are dangerous.
-- **Survival** — hunger drains as you travel; eat what you farm, cook, and loot or starve. Death sends you home to camp, lighter of gold. Each dawn the world ticks: crops grow, golems dig, seasons turn.
-- **Gather & mine** — chop trees, break rocks, harvest veins in the world; build the Mineshaft and descend the push-your-luck expedition mine (depth tiers, gems, gas pockets, pickaxe gating).
-- **Craft & build** — smelt ore at the forge, craft tools/gear/potions, raise 15+ structures, upgrade them, terraform your camp's terrain tile by tile (paths, soil, ponds, tree groves).
-- **Farm** — real plots with soil quality, watering, seasonal preferences, harvest quality, and crossbreeding hybrids; automate with irrigation, golems, and harvest sprites.
-- **4 realms, 4 bosses** — fought live where they stand; victories unlock regions and Echo attunements (16 permanent boons).
+- **One smart action button.** Face a tree and it chops, a boulder and it mines, a wolf and it attacks, a bush and it gathers. Your best tool is picked automatically, and the button shows exactly what it will do ("Chop Oak", "Need a stronger pickaxe").
+- **Hotbar modes.** Select a hoe to till, seeds to plant, a watering can to water, food to eat, or any structure to place it, with a live ghost preview.
+- **A guided path.** The quest tracker walks you through 25 steps from sticks to automation, and a compass arrow points at the next thing you need.
 
-## World &amp; Systems
+## Systems
 
-- **Mobile-First Design** — Built for phones with touch-friendly UI, safe area support for notched devices, and a native-feeling tab bar
-- **PWA / Installable** — Add to home screen on iOS and Android for a full-screen app experience with offline play
-- **Character Creation** — 6 unique races (Human, Aelvar, Durgan, Revathi, Ashborn, Hollow) and 5 classes (Voidblade, Runecaster, Duskwalker, Soulwarden, Bloodweaver)
-- **Turn-Based Combat** — Tactical combat with abilities, stances, combos, counters, items, buffs, debuffs, and multi-phase boss fights
-- **Echoes of Ruun** — Permanent boon system: attune fragments of the Shattering from boss kills and Resonant Shrines across three facets (War, Ward, Wisdom)
-- **Four Regions** — The Ashen Wastes, The Hollowfen, The Void Sanctum, and The Shattered Spire, each with unique enemies, region events, and a boss
-- **Region Events** — Choice-driven encounters with real risk/reward decisions unique to each region
-- **The Depths** — Expedition mining: descend a push-your-luck mine with depth tiers, gems, gas pockets, and pickaxe progression
-- **Living Soil** — Plot-based farming with soil quality, watering, seasons, harvest quality, and crop crossbreeding
-- **Terraforming** — Permanently reshape your camp: paths, tilled soil, ponds, and renewable tree groves
-- **Industry** — Automate through development: irrigation, mining golems, and harvest sprites
-- **NPC Dialogue** — Branching conversations with merchants, witches, and ghosts
-- **Inventory & Equipment** — Loot, equip, and trade gear with rarity tiers
-- **Quest System** — Main storyline with tracked objectives plus side quests
-- **Deep Lore** — A fully realized dark fantasy world with interconnected history
-- **Save System** — Progress saved to localStorage automatically
-- **Accessibility** — Large text mode and reduced-motion support
+| | |
+|---|---|
+| **Harvesting** | 17 harvestable resource types across 6 biomes. Trees leave stumps and regrow; rocks and bushes respawn over days. Hand → flint → copper → iron tool tiers gate what you can break. |
+| **Crafting** | 46 recipes across 6 stations (hand, workbench, campfire, furnace, anvil, cooking pot). Stations work when you stand near them. Recipes appear as you discover their ingredients. |
+| **Building** | Walls, doors that monsters can't pass, floors, fences, chests, beds, stations and torches. Pick anything back up. |
+| **Farming** | Till soil, plant wheat, carrots and pumpkins. Crops only grow while watered; rain waters everything, and soil dries each dawn. |
+| **Survival** | Health and hunger. Raw meat hurts, cooked food heals. Nights bring skeletons that avoid firelight. Campfires burn fuel. Die and your belongings wait where you fell. |
+| **Combat** | Real-time. Enemies telegraph attacks with a red ring, so step away or strike first. Rabbits flee, boars fight back, wolves hunt, slimes swarm the swamp, wraiths guard the Ashlands. |
+| **Automation** | Sprinklers water crops every dawn. Auto-drills placed against an ore vein mine on their own. |
+| **World** | A 192×192 seeded island: meadows, forests, swamps, rocky highlands and the eastern Ashlands, with a minimap that fills in as you explore. |
 
-## App Store Deployment
+## Code
 
-See [LAUNCH_GUIDE.md](LAUNCH_GUIDE.md) for step-by-step instructions to publish on:
-- **Google Play Store** (via TWA or Capacitor)
-- **Apple App Store** (via Capacitor + Xcode)
+All game code lives in `game/`:
 
-Includes store listing copy, screenshot specs, pricing strategy, and pre-launch checklist.
+- `data.js`: every item, node, recipe, structure, crop, creature and objective
+- `art.js`: hand-authored ASCII pixel sprites and procedural terrain
+- `world.js`: island generation, chunk-cached rendering, save deltas
+- `game.js`: simulation, combat, farming, building, lighting, rendering, saving
+- `ui.js`: HUD, touch/keyboard input, panels, title screen
 
-## World
-
-A thousand years ago, an entity called Ruun shattered reality. The survivors call their broken world *Kaelith Ruun* — "the ruin that remains." The sun is dying. Magic is killing the world. And something in the Void Sanctum is still unraveling what's left.
-
-## Tech
-
-- Pure HTML5 / CSS3 / ES6 JavaScript — zero dependencies
-- Mobile-first CSS with `min-width` breakpoints for tablet/desktop
-- PWA with service worker for offline play
-- Safe area insets for iPhone notch / dynamic island
-- Touch optimized: 44-48px tap targets, swipe gestures, no hover dependencies
-- `100dvh` dynamic viewport height for mobile browsers
-- Responsive from 320px phones to widescreen desktop
+The previous version of the game is preserved in `legacy/`.

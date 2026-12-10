@@ -1,7 +1,7 @@
 {
   "name": "kaelith-ruun",
-  "version": "1.0.0",
-  "description": "Dark fantasy text RPG — native mobile game with web fallback",
+  "version": "3.0.0",
+  "description": "Open-world survival crafting RPG in pixel art \u2014 mobile-first web game",
   "main": "index.html",
   "scripts": {
     "build": "node scripts/build.js",
@@ -10,7 +10,8 @@
     "cap:open:android": "npx cap open android",
     "cap:run:ios": "npx cap run ios",
     "cap:run:android": "npx cap run android",
-    "icons": "npx capacitor-assets generate"
+    "icons": "npx capacitor-assets generate",
+    "test": "node tests/world-check.js"
   },
   "keywords": [
     "rpg",

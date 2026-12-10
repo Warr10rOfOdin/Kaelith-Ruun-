@@ -527,12 +527,15 @@ const Game = {
         if (def.floor) return !World.floors.has(i) && World.tiles[i] !== T.SOIL;
         if (World.structures.has(i) || World.crops.has(i)) return false;
         if (World.tiles[i] === T.SOIL && type !== 'sprinkler') return false;
-        if (def.solid) {
+        if (def.solid || def.door) {
+            // reject if the tile overlaps any part of the player's collision box
             const p = this.player;
-            const ptx = Math.floor(p.x / TILE), pty = Math.floor(p.y / TILE);
-            if (ptx === x && pty === y) return false;
+            const tx0 = x * TILE, ty0 = y * TILE;
+            const overlaps = (cx, cy, hw, hh) =>
+                cx + hw > tx0 && cx - hw < tx0 + TILE && cy + hh > ty0 && cy - hh < ty0 + TILE;
+            if (def.solid && overlaps(p.x, p.y, 5, 4)) return false;
             for (const c of this.creatures) {
-                if (Math.floor(c.x / TILE) === x && Math.floor(c.y / TILE) === y) return false;
+                if (!c.dead && overlaps(c.x, c.y, c.def.r - 1, 3)) return false;
             }
         }
         if (type === 'auto_drill' && !this.adjacentOre(x, y)) return false;
@@ -1639,6 +1642,7 @@ const Game = {
                     xp: p.xp, level: p.level, inv: p.inv, sel: p.sel, spawn: p.spawn,
                     facing: p.facing, dir: p.dir
                 },
+                drops: this.drops.filter(d => d.t < 300).map(d => ({ id: d.id, n: d.n, x: Math.round(d.x), y: Math.round(d.y), t: d.t })),
                 time: this.time, day: this.day,
                 rain: { start: this.rain.start, end: this.rain.end },
                 stats: this.stats, objective: this.objective
@@ -1662,7 +1666,10 @@ const Game = {
             this.rain = { on: false, start: data.rain.start, end: data.rain.end, drops: [] };
             this.stats = Object.assign({ crafted: {}, placed: {}, harvested: {}, killed: {}, tilled: 0, planted: 0, discovered: {} }, data.stats);
             this.objective = data.objective || 0;
-            this.creatures = []; this.drops = []; this.particles = []; this.texts = [];
+            this.creatures = []; this.particles = []; this.texts = [];
+            this.drops = (data.drops || []).filter(d => ITEMS[d.id]).map(d => ({
+                id: d.id, n: d.n, x: d.x, y: d.y, z: 0, vx: 0, vy: 0, vz: 0, t: Math.max(0.35, d.t || 0)
+            }));
             return true;
         } catch (e) {
             console.warn('load failed', e);
